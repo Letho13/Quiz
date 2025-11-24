@@ -5,6 +5,7 @@ import {AuthService, UserInfo} from '../services/auth.service';
 import {Observable, take, map} from 'rxjs';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
+import {AdminUserService} from '../services/admin-user.service';
 
 @Component({
   selector: 'app-user-profile',
@@ -16,11 +17,13 @@ import {Router} from '@angular/router';
 export class UserProfileComponent {
   private auth = inject(AuthService);
   private profile = inject(UserProfileService);
+  private adminAccount= inject(AdminUserService);
   private fb = inject(FormBuilder);
   private router = inject(Router);
 
   userId: number = this.auth.getUserId()!;
   user$: Observable<UserInfo> = this.auth.getUser();
+  showDeleteConfirmation: boolean = false;
 
   scores$: Observable<UserQuizScore[]> = this.profile.getBestUserScores(this.userId).pipe(
     map(scores => {
@@ -113,22 +116,49 @@ export class UserProfileComponent {
         this.showEditModal = false;
 
         if (payload.username) {
-          // Remplacement de alert()
+
           this.showNotification('error', 'Nom d’utilisateur modifié : veuillez vous reconnecter.');
           this.auth.logout();
           this.router.navigate(['/auth/login']);
         } else {
-          // Remplacement de alert()
+
           this.showNotification('success', 'Modifications enregistrées avec succès !');
         }
       },
       error: (err) => {
         console.error(err);
-        // Remplacement de alert()
+
         this.showNotification('error', 'Erreur lors de la mise à jour : ' + (err?.message ?? 'Vérifiez la console.'));
       }
     });
   }
+
+  openDeleteConfirmation(): void {
+    this.showDeleteConfirmation = true;
+  }
+
+  // Méthode pour annuler la suppression
+  cancelDelete(): void {
+    this.showDeleteConfirmation = false;
+  }
+
+  // Méthode pour supprimer le compte
+  confirmDelete(): void {
+    this.adminAccount.deleteUser(this.userId).subscribe({
+      next: () => {
+        // Déconnexion après suppression réussie
+        this.showNotification('success', 'Votre compte a été supprimé avec succès. Au revoir !');
+        this.auth.logout();
+        this.router.navigate(['/auth/login']);
+      },
+      error: (err) => {
+        console.error('Erreur lors de la suppression du compte:', err);
+        this.showNotification('error', 'Échec de la suppression du compte : ' + (err?.message ?? 'Vérifiez la console.'));
+        this.showDeleteConfirmation = false;
+      }
+    });
+  }
+
 
   private passwordsMatchValidator(group: FormGroup) {
     const p = group.get('password')?.value;

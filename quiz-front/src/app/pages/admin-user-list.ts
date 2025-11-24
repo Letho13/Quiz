@@ -30,7 +30,7 @@ export class AdminUserListComponent implements OnInit {
 
     loadObservable.subscribe(u => {
       this.users = u;
-      // LOGIQUE CLÉ : S'il y a moins d'utilisateurs que la taille de page demandée,
+      // S'il y a moins d'utilisateurs que la taille de page demandée,
       // cela signifie que nous sommes sur la dernière page.
       this.hasMorePages = u.length === this.pageSize;
     });
@@ -44,7 +44,7 @@ export class AdminUserListComponent implements OnInit {
   }
 
   nextPage(): void {
-    // On ne devrait incrémenter que s'il y a potentiellement plus de pages
+    // Incrémente que s'il y a potentiellement plus de pages
     if (this.hasMorePages) {
       this.currentPage++;
       this.loadUsers();
@@ -62,4 +62,24 @@ export class AdminUserListComponent implements OnInit {
     this.currentPage = 0;
     this.loadUsers();
   }
+
+  onDeleteUser(userId: number): void {
+    // Confirmation de la suppression
+    if (!confirm(`Voulez-vous vraiment supprimer l'utilisateur ?`)) {
+      return;
+    }
+
+    this.userService.deleteUser(userId).subscribe({
+      next: () => {
+        console.log(`Utilisateur ${userId} supprimé.`);
+        // Met à jour la liste des utilisateurs pour refléter le changement
+        this.loadUsers();
+      },
+      error: (err) => {
+        console.error("Erreur lors de la suppression :", err);
+        // Afficher un message d'erreur à l'utilisateur
+      }
+    });
+  }
+
 }

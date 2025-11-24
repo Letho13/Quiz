@@ -190,4 +190,15 @@ public class UserQuizScoreService {
         List<UserQuizScore> bestScores = userQuizScoreRepository.findBestScoresByUser(userId);
         return toDtoList(bestScores);
     }
+
+    /**
+     * Supprime tous les scores de quiz pour un utilisateur donné.
+     * @param userId L'ID de l'utilisateur dont les scores doivent être supprimés.
+     */
+    public void deleteScoresByUserId(Integer userId) {
+        // L'implémentation suppose que vous avez une méthode dans votre repository
+        // pour supprimer les scores basés sur le champ userId.
+        // Exemple : quizScoreRepository.deleteByUserId(userId);
+        userQuizScoreRepository.deleteByUserId(userId);
+    }
 }

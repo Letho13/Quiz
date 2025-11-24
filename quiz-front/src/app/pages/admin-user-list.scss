@@ -56,7 +56,6 @@
 
 
   tbody tr:nth-child(even) {
-
     background-color: var(--light-bg);
   }
 }
@@ -112,6 +111,35 @@
 .role-header, .role-cell {
   /* laisser beaucoup d'espace sur PC (140px vs 130px) */
   width: 140px;
+  text-align: center;
+}
+
+/* Styles pour la colonne Supprimer */
+.delete-header, .delete-cell {
+  width: 100px;
+  text-align: center;
+}
+
+/* Style pour le bouton */
+.delete-btn {
+  /* Enlever le style de bouton par défaut si ce n'est pas déjà fait */
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* Cible l'icône SVG à l'intérieur du bouton */
+.delete-btn svg {
+  /* Définir la couleur de la ligne sur rouge */
+  stroke: red;
+
+  /* effet au survol */
+  transition: stroke 0.2s ease;
+}
+
+.delete-btn:hover svg {
+  stroke: darkred;
 }
 
 /* --- Pagination --- */

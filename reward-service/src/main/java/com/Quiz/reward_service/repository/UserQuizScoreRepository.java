@@ -5,6 +5,7 @@ import feign.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,4 +33,7 @@ public interface UserQuizScoreRepository extends JpaRepository<UserQuizScore,Int
             "   WHERE s.userId = :userId AND s.quizId = u.quizId AND s.completedAt IS NOT NULL" +
             ")")
     List<UserQuizScore> findBestScoresByUser(@Param("userId") Integer userId);
+
+    @Transactional
+    void deleteByUserId(Integer userId);
 }

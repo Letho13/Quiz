@@ -1,6 +1,7 @@
 package com.Quiz.user_service.service;
 
 
+import com.Quiz.user_service.client.RewardClient;
 import com.Quiz.user_service.exception.UserNotFoundException;
 import com.Quiz.user_service.mapper.UserMapper;
 import com.Quiz.user_service.model.User;
@@ -13,8 +14,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -22,15 +21,16 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService implements UserDetailsService {
 
+
+    private final RewardClient rewardClient;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+
 
     public Page<UserDto> findAllUsers(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -108,6 +108,12 @@ public class UserService implements UserDetailsService {
             throw new UserNotFoundException(String.format("Le user %s n'existe pas!", id));
         }
         userRepository.deleteById(id);
+        try {
+            rewardClient.deleteScoresByUserId(id);
+        } catch (Exception e) {
+
+            System.err.println("Erreur Feign lors du nettoyage des scores : " + e.getMessage());
+        }
     }
 
     @Override

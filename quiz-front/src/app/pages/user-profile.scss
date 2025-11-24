@@ -206,7 +206,7 @@
 
 
 /* ===========================
-   MODAL (Améliorations)
+   MODAL
    =========================== */
 
 /* Style pour les messages d'erreur du formulaire */
@@ -224,4 +224,47 @@
 .modal-actions button[type="button"] {
   @extend .btn-secondary; /* Fonctionnera après l'import */
   color: var(--primary-color);
+}
+
+/* ===========================
+   Suppression du compte
+   =========================== */
+
+/* Styles pour la  section de suppression */
+.delete-box {
+  border: 1px solid #dc3545; /* Bordure rouge */
+  background-color: #f8d7da; /* Fond très léger rouge */
+  padding: 20px;
+  margin-top: 20px;
+}
+
+.delete-account-button {
+  margin-top: 15px;
+}
+
+/* Styles pour les boutons Danger  */
+.btn-danger {
+  background-color: #dc3545; // Rouge vif
+  color: white;
+  border: 1px solid #dc3545;
+  transition: background-color 0.2s;
+}
+
+.btn-danger:hover {
+  background-color: #c82333; // Rouge plus foncé
+}
+
+/* Styles pour le modal de suppression */
+.delete-modal {
+  border-left: 5px solid #dc3545;
+}
+
+.delete-modal h3 {
+  color: #dc3545;
+}
+
+.delete-modal ul {
+  list-style-type: disc;
+  padding-left: 25px;
+  margin-top: 10px;
 }

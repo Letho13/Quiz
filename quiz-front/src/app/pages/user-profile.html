@@ -68,6 +68,16 @@
       </div>
 
     </section>
+    <section class="account-actions card delete-box">
+      <h2>Suppression de compte</h2>
+      <p>
+        Attention : cette action est irréversible. La suppression de votre compte entraînera la perte définitive de toutes vos données.
+      </p>
+
+      <button class="btn-danger delete-account-button" (click)="openDeleteConfirmation()">
+        Supprimer mon compte
+      </button>
+    </section>
   </div>
 </div>
 
@@ -122,6 +132,34 @@
           <button type="button" class="btn-secondary" (click)="cancelEdit()">Annuler</button>
         </div>
       </form>
+    </div>
+  </div>
+}
+
+@if (showDeleteConfirmation) {
+  <div class="modal-overlay">
+    <div class="modal delete-modal">
+      <h3>Êtes-vous sûr de vouloir supprimer votre compte ?</h3>
+
+      <p>
+        <strong>ATTENTION :</strong> Cette action est irréversible. La suppression de votre compte (username : {{ (user$ | async)?.username }}) entraînera la perte définitive :
+      </p>
+      <ul>
+        <li>De votre profil utilisateur (identifiant, email).</li>
+        <li>De tous vos scores et classements et points associés.</li>
+      </ul>
+      <p>
+        Toutes les données associées seront effacées de manière permanente.
+      </p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-danger" (click)="confirmDelete()">
+          Oui, Supprimer Définitivement
+        </button>
+        <button type="button" class="btn-secondary" (click)="cancelDelete()">
+          Non, Annuler
+        </button>
+      </div>
     </div>
   </div>
 }

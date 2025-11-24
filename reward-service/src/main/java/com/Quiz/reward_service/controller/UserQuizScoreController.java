@@ -62,6 +62,19 @@ public class UserQuizScoreController {
         return ResponseEntity.ok(scores);
     }
 
+    /**
+     * Endpoint exposé pour le User-Service afin de nettoyer les scores
+     * d'un utilisateur après sa suppression.
+     * @param userId L'ID de l'utilisateur à nettoyer.
+     */
+    @DeleteMapping("/delete-by-user/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteScoresByUserId(@PathVariable("userId") Integer userId) {
+
+        userQuizScoreService.deleteScoresByUserId(userId);
+    }
+
+
     @PostMapping("/finalize")
     public ResponseEntity<UserQuizScoreDto> finalizeQuiz(
             @RequestParam("quizId") Integer quizId,

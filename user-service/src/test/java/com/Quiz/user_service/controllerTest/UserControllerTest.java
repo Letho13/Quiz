@@ -1,5 +1,6 @@
 package com.Quiz.user_service.controllerTest;
 
+import com.Quiz.user_service.client.RewardClient;
 import com.Quiz.user_service.controller.UserController;
 import com.Quiz.user_service.service.UserService;
 import com.quiz.shared.dto.UserDto;

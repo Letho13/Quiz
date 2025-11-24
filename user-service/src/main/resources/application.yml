@@ -44,3 +44,6 @@ security:
   jwt:
     secret: "MaCleSuperSecreteQuiFaitPlusDe32Caractères1234"
     expiration: 3600000
+
+gateway:
+  url: http://gateway-service:8222

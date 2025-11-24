@@ -1,5 +1,6 @@
 package com.Quiz.user_service.serviceTest;
 
+import com.Quiz.user_service.client.RewardClient;
 import com.Quiz.user_service.exception.UserNotFoundException;
 import com.Quiz.user_service.model.User;
 import com.Quiz.user_service.repository.UserRepository;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -41,6 +43,9 @@ class UserServiceTest {
 
     @Mock
     private PasswordEncoder passwordEncoder;
+
+    @Mock
+    private RewardClient rewardClient;
 
     @InjectMocks
     private UserService userService;
@@ -314,18 +319,48 @@ class UserServiceTest {
     // --- Tests pour deleteUser ---
 
     @Test
-    @DisplayName("Devrait supprimer l'utilisateur si il existe")
-    void deleteUser_ShouldDelete_WhenUserExists() {
+    @DisplayName("Devrait supprimer l'utilisateur et nettoyer les scores distants")
+    void deleteUser_ShouldDeleteAndCallRewardClient_WhenUserExists() {
         // Given
-        when(userRepository.existsById(1)).thenReturn(true);
-        doNothing().when(userRepository).deleteById(1);
+        Integer userId = 1;
+        when(userRepository.existsById(userId)).thenReturn(true);
+        doNothing().when(userRepository).deleteById(userId);
 
         // When
-        userService.deleteUser(1);
+        userService.deleteUser(userId);
 
         // Then
-        verify(userRepository, times(1)).deleteById(1);
+        // 1. Vérification de la suppression locale
+        verify(userRepository, times(1)).deleteById(userId);
+
+        // 2. Vérification de l'appel au service distant (RewardClient)
+        verify(rewardClient, times(1)).deleteScoresByUserId(userId); // ⬅️ AJOUT CRUCIAL
     }
+
+    @Test
+    @DisplayName("Devrait tenter la suppression locale même si le client Feign échoue")
+    void deleteUser_ShouldStillDeleteLocally_IfRewardClientThrowsException() {
+        // Given
+        Integer userId = 1;
+        when(userRepository.existsById(userId)).thenReturn(true);
+        doNothing().when(userRepository).deleteById(userId);
+
+        // Simuler l'échec de l'appel Feign (ex: service indisponible)
+        doThrow(new RuntimeException("Erreur Feign simulée")).when(rewardClient).deleteScoresByUserId(userId);
+
+        // When
+        // L'exécution ne devrait pas crasher, mais gérer l'exception
+        userService.deleteUser(userId);
+
+        // Then
+        // La suppression locale doit quand même avoir lieu
+        verify(userRepository, times(1)).deleteById(userId);
+        // L'appel au client Feign doit quand même être tenté
+        verify(rewardClient, times(1)).deleteScoresByUserId(userId);
+        // On vérifie que l'erreur est loguée dans le service (elle est gérée par le bloc try/catch)
+        // Pas d'exception levée ici, le test passe
+    }
+
 
     @Test
     @DisplayName("Devrait lancer UserNotFoundException si l'utilisateur à supprimer n'existe pas")
