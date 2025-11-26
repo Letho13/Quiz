@@ -93,7 +93,7 @@ Un utilisateur administrateur est créé par défaut pour tester l'application :
 - **Mot de passe** : Admin123!
 - **Rôle** : ADMIN
 
-Vous pouvez vous connecter avec cet compte pour gérer les utilisateurs.
+Vous pouvez vous connecter avec ce compte pour gérer les utilisateurs.
 
 ### Démo live disponible ici :
 
@@ -101,7 +101,7 @@ https://quizcult.dewal.fr/auth/login
 
 ---
 
-### Intéressé(e) ?
+### Intéressé ?
 
 Je suis activement à la recherche d'opportunités ! Si ce projet vous a plu ou si vous souhaitez simplement échanger, n'hésitez pas à me contacter.
 
